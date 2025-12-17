@@ -1,731 +1,448 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Victor Garcia IA - Academia</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+import React, { useState } from 'react';
+import { 
+  Play, 
+  Zap, 
+  Users, 
+  MessageSquare, 
+  ChevronDown, 
+  Cpu, 
+  Network, 
+  ArrowRight,
+  Menu,
+  X,
+  Youtube,
+  BookOpen,
+  Terminal,
+  ExternalLink,
+  CheckCircle2,
+  Calendar,
+  Video
+} from 'lucide-react';
 
-        :root {
-            --bg-primary: #0f0f23;
-            --bg-secondary: #1a1a2e;
-            --bg-card: #16213e;
-            --accent-primary: #6366f1;
-            --accent-secondary: #a855f7;
-            --text-primary: #e2e8f0;
-            --text-secondary: #94a3b8;
-            --border-color: #2d3748;
-            --success: #10b981;
-        }
+const App = () => {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [activeAccordion, setActiveAccordion] = useState(null);
 
-        body {
-            font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
-            color: var(--text-primary);
-            min-height: 100vh;
-        }
+  // Datos de FAQ
+  const faqs = [
+    {
+      question: "¿Es gratis entrar a la comunidad IA360 Labs?",
+      answer: "Sí, el acceso a la comunidad en Skool es 100% gratuito. Allí compartimos recursos, networking y resolvemos dudas básicas."
+    },
+    {
+      question: "¿Necesito saber programar para usar Make o n8n?",
+      answer: "No necesariamente. Make es muy visual (No-Code). n8n es Low-Code, lo que significa que puedes hacer mucho sin código, pero saber un poco de JavaScript ayuda a potenciarlo."
+    },
+    {
+      question: "¿Ofreces consultoría para implementar IA en mi empresa?",
+      answer: "Sí, ofrecemos servicios de consultoría estratégica e implementación técnica para empresas que buscan escalar operaciones con automatización."
+    }
+  ];
 
-        .header {
-            background: rgba(26, 26, 46, 0.95);
-            backdrop-filter: blur(10px);
-            padding: 1.5rem 2rem;
-            border-bottom: 1px solid var(--border-color);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+  const toggleAccordion = (index) => {
+    setActiveAccordion(activeAccordion === index ? null : index);
+  };
 
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-        }
-
-        .logo-icon {
-            width: 50px;
-            height: 50px;
-            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.5rem;
-        }
-
-        .logo-text h1 {
-            font-size: 1.5rem;
-            font-weight: 700;
-            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .logo-text p {
-            font-size: 0.875rem;
-            color: var(--text-secondary);
-        }
-
-        .search-bar {
-            position: relative;
-            width: 400px;
-        }
-
-        .search-bar input {
-            width: 100%;
-            padding: 0.75rem 1rem 0.75rem 2.5rem;
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            color: var(--text-primary);
-            font-size: 0.875rem;
-        }
-
-        .search-bar input:focus {
-            outline: none;
-            border-color: var(--accent-primary);
-        }
-
-        .search-icon {
-            position: absolute;
-            left: 0.75rem;
-            top: 50%;
-            transform: translateY(-50%);
-            color: var(--text-secondary);
-        }
-
-        .container {
-            display: flex;
-            min-height: calc(100vh - 88px);
-        }
-
-        .sidebar {
-            width: 320px;
-            background: rgba(26, 26, 46, 0.8);
-            backdrop-filter: blur(10px);
-            border-right: 1px solid var(--border-color);
-            padding: 2rem 1rem;
-            overflow-y: auto;
-            transition: transform 0.3s ease;
-        }
-
-        .category {
-            margin-bottom: 1.5rem;
-        }
-
-        .category-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 1rem;
-            background: var(--bg-card);
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .category-header:hover {
-            background: var(--accent-primary);
-            transform: translateX(5px);
-        }
-
-        .category-title {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            font-weight: 600;
-        }
-
-        .category-icon {
-            font-size: 1.25rem;
-        }
-
-        .category-badge {
-            background: var(--accent-primary);
-            padding: 0.25rem 0.5rem;
-            border-radius: 4px;
-            font-size: 0.75rem;
-            font-weight: 600;
-        }
-
-        .video-list {
-            margin-top: 0.5rem;
-            padding-left: 1rem;
-            max-height: 0;
-            overflow: hidden;
-            transition: max-height 0.3s ease;
-        }
-
-        .video-list.active {
-            max-height: 1000px;
-        }
-
-        .video-item {
-            padding: 0.75rem 1rem;
-            margin: 0.5rem 0;
-            background: var(--bg-secondary);
-            border-left: 3px solid transparent;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .video-item:hover {
-            background: var(--bg-card);
-            border-left-color: var(--accent-primary);
-            transform: translateX(5px);
-        }
-
-        .video-item.active {
-            background: var(--bg-card);
-            border-left-color: var(--accent-secondary);
-        }
-
-        .video-item.completed::after {
-            content: '✓';
-            color: var(--success);
-            margin-left: 0.5rem;
-        }
-
-        .video-title {
-            font-size: 0.875rem;
-            font-weight: 500;
-            margin-bottom: 0.25rem;
-        }
-
-        .video-duration {
-            font-size: 0.75rem;
-            color: var(--text-secondary);
-        }
-
-        .main-content {
-            flex: 1;
-            padding: 2rem;
-            overflow-y: auto;
-        }
-
-        .video-player {
-            background: var(--bg-card);
-            border-radius: 12px;
-            overflow: hidden;
-            margin-bottom: 2rem;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
-        }
-
-        .video-player iframe {
-            width: 100%;
-            height: 600px;
-            border: none;
-        }
-
-        .video-info {
-            padding: 2rem;
-        }
-
-        .video-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: start;
-            margin-bottom: 1rem;
-        }
-
-        .current-video-title {
-            font-size: 1.75rem;
-            font-weight: 700;
-            margin-bottom: 0.5rem;
-        }
-
-        .video-meta {
-            display: flex;
-            gap: 1rem;
-            color: var(--text-secondary);
-            font-size: 0.875rem;
-            margin-bottom: 1rem;
-        }
-
-        .badge {
-            padding: 0.375rem 0.75rem;
-            border-radius: 6px;
-            font-size: 0.75rem;
-            font-weight: 600;
-        }
-
-        .badge-basic { background: #3b82f6; }
-        .badge-intermediate { background: #f59e0b; }
-        .badge-advanced { background: #ef4444; }
-
-        .video-description {
-            color: var(--text-secondary);
-            line-height: 1.6;
-            margin-bottom: 1.5rem;
-        }
-
-        .video-actions {
-            display: flex;
-            gap: 1rem;
-        }
-
-        .btn {
-            padding: 0.75rem 1.5rem;
-            border: none;
-            border-radius: 8px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
-            color: white;
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4);
-        }
-
-        .btn-secondary {
-            background: var(--bg-secondary);
-            color: var(--text-primary);
-            border: 1px solid var(--border-color);
-        }
-
-        .btn-secondary:hover {
-            background: var(--bg-card);
-        }
-
-        .progress-section {
-            background: var(--bg-card);
-            padding: 1.5rem;
-            border-radius: 12px;
-            margin-top: 2rem;
-        }
-
-        .progress-header {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 1rem;
-        }
-
-        .progress-bar {
-            height: 8px;
-            background: var(--bg-secondary);
-            border-radius: 4px;
-            overflow: hidden;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
-            transition: width 0.3s ease;
-        }
-
-        .resources {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1rem;
-            margin-top: 2rem;
-        }
-
-        .resource-card {
-            background: var(--bg-card);
-            padding: 1.5rem;
-            border-radius: 8px;
-            border: 1px solid var(--border-color);
-            transition: all 0.3s ease;
-            cursor: pointer;
-        }
-
-        .resource-card:hover {
-            border-color: var(--accent-primary);
-            transform: translateY(-5px);
-        }
-
-        .resource-icon {
-            font-size: 2rem;
-            margin-bottom: 0.5rem;
-        }
-
-        .resource-title {
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-        }
-
-        .mobile-toggle {
-            display: none;
-            position: fixed;
-            bottom: 2rem;
-            right: 2rem;
-            width: 60px;
-            height: 60px;
-            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
-            border-radius: 50%;
-            border: none;
-            color: white;
-            font-size: 1.5rem;
-            cursor: pointer;
-            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4);
-            z-index: 1000;
-        }
-
-        @media (max-width: 768px) {
-            .sidebar {
-                position: fixed;
-                left: 0;
-                top: 88px;
-                height: calc(100vh - 88px);
-                transform: translateX(-100%);
-                z-index: 999;
-            }
-
-            .sidebar.active {
-                transform: translateX(0);
-            }
-
-            .search-bar {
-                display: none;
-            }
-
-            .mobile-toggle {
-                display: block;
-            }
-
-            .video-player iframe {
-                height: 300px;
-            }
-
-            .main-content {
-                padding: 1rem;
-            }
-        }
-    </style>
-</head>
-<body>
-    <div class="header">
-        <div class="logo">
-            <div class="logo-icon">🤖</div>
-            <div class="logo-text">
-                <h1>Victor Garcia IA</h1>
-                <p>Automatizaciones e Inteligencia Artificial</p>
+  return (
+    <div className="min-h-screen bg-[#0a0a0a] text-gray-100 font-sans selection:bg-blue-500 selection:text-white overflow-x-hidden">
+      
+      {/* --- HEADER --- */}
+      <nav className="fixed w-full z-50 top-0 left-0 bg-[#0a0a0a]/80 backdrop-blur-md border-b border-white/5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-20">
+            {/* Logo */}
+            <div className="flex items-center gap-2 group cursor-pointer">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center group-hover:shadow-[0_0_20px_rgba(79,70,229,0.5)] transition-all">
+                <Cpu className="text-white w-6 h-6" />
+              </div>
+              <span className="font-bold text-xl tracking-tight text-white">
+                Victor Garcia <span className="text-blue-500">IA</span>
+              </span>
             </div>
+
+            {/* Desktop Menu */}
+            <div className="hidden md:block">
+              <div className="ml-10 flex items-baseline space-x-8">
+                <a href="#academia" className="hover:text-blue-400 transition-colors px-3 py-2 rounded-md text-sm font-medium">Academia</a>
+                <a href="#videos" className="hover:text-blue-400 transition-colors px-3 py-2 rounded-md text-sm font-medium">Vídeos</a>
+                <a href="#herramientas" className="hover:text-blue-400 transition-colors px-3 py-2 rounded-md text-sm font-medium">Herramientas</a>
+                <a href="#consultoria" className="bg-white/10 hover:bg-white/20 border border-white/10 px-4 py-2 rounded-full text-sm font-medium transition-all">
+                  Consultoría
+                </a>
+              </div>
+            </div>
+
+            {/* Mobile Menu Button */}
+            <div className="-mr-2 flex md:hidden">
+              <button
+                onClick={() => setIsMenuOpen(!isMenuOpen)}
+                className="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-white hover:bg-white/10 focus:outline-none"
+              >
+                {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+              </button>
+            </div>
+          </div>
         </div>
-        <div class="search-bar">
-            <span class="search-icon">🔍</span>
-            <input type="text" id="searchInput" placeholder="Buscar videos...">
+
+        {/* Mobile Menu Dropdown */}
+        {isMenuOpen && (
+          <div className="md:hidden bg-[#0a0a0a] border-b border-white/10">
+            <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+              <a href="#academia" className="text-gray-300 hover:text-white block px-3 py-2 rounded-md text-base font-medium">Academia</a>
+              <a href="#videos" className="text-gray-300 hover:text-white block px-3 py-2 rounded-md text-base font-medium">Vídeos</a>
+              <a href="#herramientas" className="text-gray-300 hover:text-white block px-3 py-2 rounded-md text-base font-medium">Herramientas</a>
+              <a href="#consultoria" className="text-blue-400 font-bold block px-3 py-2 rounded-md text-base">Consultoría</a>
+            </div>
+          </div>
+        )}
+      </nav>
+
+      {/* --- HERO SECTION --- */}
+      <section className="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden">
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-blue-600/20 rounded-full blur-[120px] -z-10 animate-pulse"></div>
+        <div className="absolute bottom-0 right-0 w-[600px] h-[400px] bg-purple-600/10 rounded-full blur-[100px] -z-10"></div>
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+          <div className="inline-flex items-center px-4 py-2 rounded-full border border-blue-500/30 bg-blue-500/10 text-blue-400 text-sm font-medium mb-8 backdrop-blur-sm">
+            <Zap className="w-4 h-4 mr-2 fill-current" />
+            Revoluciona tu flujo de trabajo
+          </div>
+          
+          <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight text-white mb-6">
+            Domina la IA y la <br />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500">
+              Automatización
+            </span>
+          </h1>
+          
+          <p className="mt-4 max-w-2xl mx-auto text-xl text-gray-400 mb-10">
+            Aprende a escalar tu productividad conectando herramientas como Make.com, n8n y APIs personalizadas. Deja que los robots hagan el trabajo sucio.
+          </p>
+          
+          <div className="flex flex-col sm:flex-row justify-center gap-4">
+            <button className="group relative inline-flex items-center justify-center px-8 py-4 text-base font-bold text-white transition-all duration-200 bg-blue-600 rounded-2xl hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 shadow-[0_0_20px_rgba(37,99,235,0.4)] hover:shadow-[0_0_30px_rgba(37,99,235,0.6)]">
+              <Users className="w-5 h-5 mr-2" />
+              Entrar en IA360 Labs (Skool)
+              <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
+            </button>
+            <a href="#videos" className="inline-flex items-center justify-center px-8 py-4 text-base font-bold text-gray-300 transition-all duration-200 bg-white/5 border border-white/10 rounded-2xl hover:bg-white/10 hover:text-white backdrop-blur-sm">
+              <Play className="w-5 h-5 mr-2" />
+              Ver Tutoriales
+            </a>
+          </div>
         </div>
-    </div>
+      </section>
 
-    <div class="container">
-        <aside class="sidebar" id="sidebar">
-            <!-- Las categorías se cargarán dinámicamente -->
-        </aside>
+      {/* --- HERRAMIENTAS (Afiliados) --- */}
+      <section id="herramientas" className="py-20 bg-[#0d0d0d] border-y border-white/5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <h2 className="text-3xl font-bold text-white sm:text-4xl">Mi Tech Stack Favorito</h2>
+            <p className="mt-4 text-gray-400">Las herramientas que uso a diario para construir sistemas autónomos.</p>
+          </div>
 
-        <main class="main-content">
-            <div class="video-player">
-                <iframe id="videoFrame" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="group relative p-8 bg-[#151515] rounded-3xl border border-white/5 hover:border-purple-500/50 transition-all duration-300 hover:-translate-y-2">
+              <div className="absolute inset-0 bg-gradient-to-br from-purple-600/10 to-transparent opacity-0 group-hover:opacity-100 rounded-3xl transition-opacity"></div>
+              <div className="w-14 h-14 bg-[#2a1b3d] rounded-2xl flex items-center justify-center mb-6 text-purple-400 group-hover:scale-110 transition-transform">
+                <Network className="w-8 h-8" />
+              </div>
+              <h3 className="text-xl font-bold text-white mb-2">Make.com</h3>
+              <p className="text-gray-400 mb-6 text-sm">La mejor opción para automatizaciones visuales rápidas y robustas. Ideal para comenzar.</p>
+              <a href="#" className="inline-flex items-center text-purple-400 font-semibold hover:text-purple-300 transition-colors">
+                Acceso Directo <ExternalLink className="w-4 h-4 ml-2" />
+              </a>
             </div>
 
-            <div class="video-info">
-                <div class="video-header">
-                    <div>
-                        <h2 class="current-video-title" id="currentTitle">Selecciona un video</h2>
-                        <div class="video-meta">
-                            <span id="currentDuration">⏱️ --:--</span>
-                            <span id="currentLevel"></span>
-                        </div>
+            <div className="group relative p-8 bg-[#151515] rounded-3xl border border-white/5 hover:border-orange-500/50 transition-all duration-300 hover:-translate-y-2">
+              <div className="absolute inset-0 bg-gradient-to-br from-orange-600/10 to-transparent opacity-0 group-hover:opacity-100 rounded-3xl transition-opacity"></div>
+              <div className="w-14 h-14 bg-[#3d2a1b] rounded-2xl flex items-center justify-center mb-6 text-orange-400 group-hover:scale-110 transition-transform">
+                <Terminal className="w-8 h-8" />
+              </div>
+              <h3 className="text-xl font-bold text-white mb-2">n8n</h3>
+              <p className="text-gray-400 mb-6 text-sm">Automatización de flujos de trabajo con la potencia del código abierto. Control total de tus datos.</p>
+              <a href="#" className="inline-flex items-center text-orange-400 font-semibold hover:text-orange-300 transition-colors">
+                Acceso Directo <ExternalLink className="w-4 h-4 ml-2" />
+              </a>
+            </div>
+
+            <div className="group relative p-8 bg-[#151515] rounded-3xl border border-white/5 hover:border-green-500/50 transition-all duration-300 hover:-translate-y-2">
+              <div className="absolute inset-0 bg-gradient-to-br from-green-600/10 to-transparent opacity-0 group-hover:opacity-100 rounded-3xl transition-opacity"></div>
+              <div className="w-14 h-14 bg-[#1b3d25] rounded-2xl flex items-center justify-center mb-6 text-green-400 group-hover:scale-110 transition-transform">
+                <Cpu className="w-8 h-8" />
+              </div>
+              <h3 className="text-xl font-bold text-white mb-2">Webhooks & APIs</h3>
+              <p className="text-gray-400 mb-6 text-sm">Conecta cualquier cosa con cualquier cosa. JSONs y endpoints personalizados.</p>
+              <a href="#" className="inline-flex items-center text-green-400 font-semibold hover:text-green-300 transition-colors">
+                Acceso Directo <ExternalLink className="w-4 h-4 ml-2" />
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* --- ACADEMIA IA360 BANNER --- */}
+      <section id="academia" className="py-24 relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-r from-blue-900/20 to-purple-900/20"></div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="bg-gradient-to-r from-[#1a1a1a] to-[#0f0f0f] border border-white/10 rounded-3xl p-8 md:p-16 flex flex-col md:flex-row items-center justify-between gap-12 shadow-2xl">
+            <div className="flex-1 space-y-6 text-center md:text-left">
+              <div className="inline-block px-4 py-1 rounded-full bg-yellow-500/10 border border-yellow-500/20 text-yellow-500 font-bold text-sm mb-2">
+                🌟 Comunidad Gratuita
+              </div>
+              <h2 className="text-3xl md:text-5xl font-bold text-white">
+                Únete a <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-400">IA360 Labs</span>
+              </h2>
+              <p className="text-gray-400 text-lg max-w-xl">
+                Deja de aprender solo. Entra en el ecosistema donde compartimos Blueprints, resolvemos errores de código y hacemos networking real.
+              </p>
+              <ul className="space-y-3 text-gray-300 inline-block text-left">
+                <li className="flex items-center"><Zap className="w-5 h-5 mr-3 text-blue-500" /> JSONs y Blueprints descargables</li>
+                <li className="flex items-center"><Users className="w-5 h-5 mr-3 text-purple-500" /> Networking con expertos</li>
+                <li className="flex items-center"><MessageSquare className="w-5 h-5 mr-3 text-green-500" /> Soporte de la comunidad</li>
+              </ul>
+            </div>
+            <div className="flex-shrink-0">
+               <button className="px-8 py-4 bg-white text-black font-bold rounded-2xl text-lg hover:bg-gray-200 hover:scale-105 transition-all shadow-[0_0_40px_rgba(255,255,255,0.2)]">
+                 Acceder Gratis Ahora
+               </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* --- NUEVA SECCIÓN DE YOUTUBE (CTA HERO) --- */}
+      <section id="videos" className="py-24 bg-[#0a0a0a] relative overflow-hidden">
+        {/* Elementos decorativos de fondo */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-red-600/5 rounded-full blur-[120px] pointer-events-none"></div>
+
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+           <div className="bg-gradient-to-b from-[#1a1a1a] to-[#0f0f0f] border border-white/10 rounded-3xl p-12 md:p-20 shadow-2xl flex flex-col items-center group hover:border-red-600/20 transition-all duration-500">
+              
+              {/* Icono YouTube flotante */}
+              <div className="relative mb-8">
+                 <div className="absolute inset-0 bg-red-600/20 rounded-full blur-xl animate-pulse"></div>
+                 <div className="w-24 h-24 bg-[#1f1f1f] rounded-full flex items-center justify-center relative z-10 shadow-inner border border-white/5 group-hover:scale-110 transition-transform duration-300">
+                    <Youtube className="w-12 h-12 text-red-600 fill-current" />
+                 </div>
+              </div>
+              
+              <h2 className="text-4xl md:text-5xl font-bold text-white mb-6 tracking-tight">
+                Explora el Canal Oficial
+              </h2>
+              
+              <p className="text-xl text-gray-400 max-w-2xl mb-12 leading-relaxed">
+                Accede a la biblioteca más completa de habla hispana sobre automatización con IA. 
+                Más de <span className="text-white font-bold">50 tutoriales gratuitos</span>, masterclasses en vivo y casos de uso reales esperándote.
+              </p>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12 w-full max-w-3xl">
+                 {/* Stats / Features */}
+                 <div className="p-6 rounded-2xl bg-white/5 border border-white/5 flex flex-col items-center hover:bg-white/10 transition-colors">
+                    <Video className="w-6 h-6 text-red-500 mb-3" />
+                    <div className="font-bold text-white text-lg">Masterclasses</div>
+                    <div className="text-gray-500 text-sm">Make y n8n desde cero</div>
+                 </div>
+                 <div className="p-6 rounded-2xl bg-white/5 border border-white/5 flex flex-col items-center hover:bg-white/10 transition-colors">
+                    <Cpu className="w-6 h-6 text-blue-500 mb-3" />
+                    <div className="font-bold text-white text-lg">Agentes IA</div>
+                    <div className="text-gray-500 text-sm">Tutoriales avanzados</div>
+                 </div>
+                 <div className="p-6 rounded-2xl bg-white/5 border border-white/5 flex flex-col items-center hover:bg-white/10 transition-colors">
+                    <Users className="w-6 h-6 text-purple-500 mb-3" />
+                    <div className="font-bold text-white text-lg">Comunidad</div>
+                    <div className="text-gray-500 text-sm">Casos de uso reales</div>
+                 </div>
+              </div>
+
+              <a 
+                href="https://www.youtube.com/@VictorGarciaIA" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="group/btn relative inline-flex items-center justify-center px-10 py-5 text-lg font-bold text-white transition-all duration-200 bg-red-600 rounded-2xl hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-600 shadow-[0_0_20px_rgba(220,38,38,0.4)] hover:shadow-[0_0_40px_rgba(220,38,38,0.6)] hover:-translate-y-1"
+              >
+                <Play className="w-6 h-6 mr-3 fill-current" />
+                Ir al Canal de YouTube
+                <ExternalLink className="w-5 h-5 ml-3 opacity-70 group-hover/btn:opacity-100 transition-opacity" />
+              </a>
+           </div>
+        </div>
+      </section>
+
+      {/* --- CONSULTORÍA & FAQ --- */}
+      <section id="consultoria" className="py-24 bg-[#0d0d0d] border-t border-white/5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-20">
+            <h2 className="text-4xl font-bold text-white mb-4">¿Tienes un proyecto en mente?</h2>
+            <p className="text-gray-400 text-lg max-w-2xl mx-auto">
+              Te ayudo a escalar tu negocio implementando sistemas de Inteligencia Artificial y Automatización Estratégica.
+            </p>
+          </div>
+
+          {/* --- SERVICIOS DE CONSULTORÍA --- */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-24">
+            {/* Card 1: Auditoría */}
+            <div className="bg-[#151515] p-8 rounded-3xl border border-white/5 hover:border-blue-500/50 transition-all duration-300 flex flex-col">
+              <div className="w-14 h-14 bg-blue-900/20 rounded-2xl flex items-center justify-center mb-6 text-blue-400">
+                <Zap className="w-7 h-7" />
+              </div>
+              <h3 className="text-2xl font-bold text-white mb-2">Auditoría Express</h3>
+              <p className="text-gray-400 text-sm mb-8 flex-1">
+                Analizo tus procesos actuales para identificar cuellos de botella y oportunidades claras de automatización inmediata.
+              </p>
+              <ul className="space-y-3 mb-8">
+                <li className="flex items-center text-gray-300 text-sm"><CheckCircle2 className="w-4 h-4 text-blue-500 mr-2"/> Mapa de procesos actual</li>
+                <li className="flex items-center text-gray-300 text-sm"><CheckCircle2 className="w-4 h-4 text-blue-500 mr-2"/> Informe de herramientas recomendadas</li>
+                <li className="flex items-center text-gray-300 text-sm"><CheckCircle2 className="w-4 h-4 text-blue-500 mr-2"/> Plan de acción paso a paso</li>
+              </ul>
+              <button className="w-full py-3 border border-blue-500/30 text-blue-400 font-bold rounded-xl hover:bg-blue-500/10 transition-colors">
+                Ver Detalles
+              </button>
+            </div>
+
+            {/* Card 2: Implementación */}
+            <div className="bg-gradient-to-b from-[#1a1a1a] to-[#111] p-8 rounded-3xl border border-blue-500/30 relative flex flex-col transform md:-translate-y-4 shadow-2xl shadow-blue-900/20">
+              <div className="absolute top-0 left-1/2 -translate-x-1/2 bg-blue-600 text-white text-xs font-bold px-4 py-1 rounded-b-lg">
+                MÁS POPULAR
+              </div>
+              <div className="w-14 h-14 bg-blue-600 rounded-2xl flex items-center justify-center mb-6 text-white mt-4">
+                <Cpu className="w-7 h-7" />
+              </div>
+              <h3 className="text-2xl font-bold text-white mb-2">Implementación a Medida</h3>
+              <p className="text-gray-400 text-sm mb-8 flex-1">
+                Diseño y construcción de sistemas completos "Llave en mano". Desde la conexión de APIs hasta Agentes de IA autónomos.
+              </p>
+              <ul className="space-y-3 mb-8">
+                <li className="flex items-center text-gray-300 text-sm"><CheckCircle2 className="w-4 h-4 text-blue-400 mr-2"/> Desarrollo en Make.com / n8n</li>
+                <li className="flex items-center text-gray-300 text-sm"><CheckCircle2 className="w-4 h-4 text-blue-400 mr-2"/> Integración de Agentes GPT-4</li>
+                <li className="flex items-center text-gray-300 text-sm"><CheckCircle2 className="w-4 h-4 text-blue-400 mr-2"/> Testing y Soporte técnico</li>
+              </ul>
+              <button className="w-full py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-colors shadow-lg shadow-blue-600/25">
+                Solicitar Presupuesto
+              </button>
+            </div>
+
+            {/* Card 3: Mentoría */}
+            <div className="bg-[#151515] p-8 rounded-3xl border border-white/5 hover:border-purple-500/50 transition-all duration-300 flex flex-col">
+              <div className="w-14 h-14 bg-purple-900/20 rounded-2xl flex items-center justify-center mb-6 text-purple-400">
+                <Users className="w-7 h-7" />
+              </div>
+              <h3 className="text-2xl font-bold text-white mb-2">Mentoría 1 a 1</h3>
+              <p className="text-gray-400 text-sm mb-8 flex-1">
+                Acompañamiento personalizado para dueños de agencias o desarrolladores que quieren desbloquear un problema técnico complejo.
+              </p>
+              <ul className="space-y-3 mb-8">
+                <li className="flex items-center text-gray-300 text-sm"><CheckCircle2 className="w-4 h-4 text-purple-500 mr-2"/> Sesiones por Zoom grabadas</li>
+                <li className="flex items-center text-gray-300 text-sm"><CheckCircle2 className="w-4 h-4 text-purple-500 mr-2"/> Revisión de código en vivo</li>
+                <li className="flex items-center text-gray-300 text-sm"><CheckCircle2 className="w-4 h-4 text-purple-500 mr-2"/> Acceso a mi librería de recursos</li>
+              </ul>
+              <button className="w-full py-3 border border-purple-500/30 text-purple-400 font-bold rounded-xl hover:bg-purple-500/10 transition-colors">
+                Agendar Sesión
+              </button>
+            </div>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-16 items-start max-w-5xl mx-auto">
+            {/* Formulario */}
+            <div className="bg-[#151515] p-8 rounded-3xl border border-white/5 relative overflow-hidden">
+               <div className="absolute top-0 right-0 w-32 h-32 bg-blue-600/10 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none"></div>
+              <h3 className="text-2xl font-bold text-white mb-6 flex items-center gap-2">
+                 <MessageSquare className="w-6 h-6 text-blue-500"/> Envíame un mensaje
+              </h3>
+              <form className="space-y-4 relative z-10">
+                <div>
+                  <label className="block text-sm font-medium text-gray-400 mb-1">Nombre</label>
+                  <input type="text" className="w-full bg-[#0a0a0a] border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all" placeholder="Tu nombre" />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-400 mb-1">Email</label>
+                  <input type="email" className="w-full bg-[#0a0a0a] border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all" placeholder="tu@email.com" />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-400 mb-1">Tipo de Proyecto</label>
+                  <select className="w-full bg-[#0a0a0a] border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all">
+                    <option>Selecciona una opción...</option>
+                    <option>Implementación de Automatización</option>
+                    <option>Consultoría de Agentes IA</option>
+                    <option>Formación / Mentoría</option>
+                    <option>Otro</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-400 mb-1">Mensaje</label>
+                  <textarea rows="4" className="w-full bg-[#0a0a0a] border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all" placeholder="Cuéntame brevemente tu idea..."></textarea>
+                </div>
+                <button type="button" className="w-full py-3 px-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-bold rounded-xl hover:opacity-90 transition-opacity shadow-lg shadow-blue-900/30 flex justify-center items-center gap-2">
+                  Enviar Propuesta <ArrowRight className="w-4 h-4"/>
+                </button>
+              </form>
+            </div>
+
+            {/* Accordion FAQ */}
+            <div className="space-y-6">
+              <div>
+                 <h3 className="text-2xl font-bold text-white mb-2">Preguntas Frecuentes</h3>
+                 <p className="text-gray-400 text-sm">Todo lo que necesitas saber antes de empezar.</p>
+              </div>
+              
+              <div className="space-y-4">
+                {faqs.map((faq, index) => (
+                  <div key={index} className="border border-white/10 rounded-2xl bg-[#151515] overflow-hidden hover:border-white/20 transition-colors">
+                    <button
+                      onClick={() => toggleAccordion(index)}
+                      className="w-full px-6 py-4 text-left flex justify-between items-center focus:outline-none"
+                    >
+                      <span className="text-gray-200 font-medium pr-4">{faq.question}</span>
+                      <ChevronDown className={`w-5 h-5 text-gray-500 transition-transform duration-300 flex-shrink-0 ${activeAccordion === index ? 'rotate-180' : ''}`} />
+                    </button>
+                    <div
+                      className={`px-6 text-gray-400 text-sm overflow-hidden transition-all duration-300 ${
+                        activeAccordion === index ? 'max-h-40 pb-4' : 'max-h-0'
+                      }`}
+                    >
+                      {faq.answer}
                     </div>
+                  </div>
+                ))}
+              </div>
+              
+              {/* Calendly Teaser */}
+              <div className="mt-8 p-6 rounded-2xl bg-gradient-to-r from-blue-900/10 to-purple-900/10 border border-blue-500/20 flex items-start gap-4">
+                <div className="p-3 bg-blue-600/20 rounded-xl text-blue-400">
+                   <Calendar className="w-6 h-6"/>
                 </div>
-
-                <p class="video-description" id="currentDescription">Explora la academia y selecciona un video para comenzar tu aprendizaje.</p>
-
-                <div class="video-actions">
-                    <button class="btn btn-primary" id="completeBtn">
-                        <span>✓</span>
-                        Marcar como completado
-                    </button>
-                    <button class="btn btn-secondary" id="prevBtn">
-                        <span>←</span>
-                        Anterior
-                    </button>
-                    <button class="btn btn-secondary" id="nextBtn">
-                        <span>→</span>
-                        Siguiente
-                    </button>
+                <div>
+                   <h4 className="text-white font-bold mb-1">¿Prefieres hablar directamente?</h4>
+                   <p className="text-xs text-gray-400 mb-3">Agenda una llamada de descubrimiento de 15 minutos gratis.</p>
+                   <button className="text-sm font-bold text-blue-400 hover:text-blue-300 transition-colors flex items-center gap-1">
+                      Ver disponibilidad <ArrowRight className="w-3 h-3"/>
+                   </button>
                 </div>
+              </div>
             </div>
+          </div>
+        </div>
+      </section>
 
-            <div class="progress-section">
-                <div class="progress-header">
-                    <h3>Progreso Total</h3>
-                    <span id="progressText">0 / 0 videos</span>
-                </div>
-                <div class="progress-bar">
-                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
-                </div>
-            </div>
+      {/* --- FOOTER --- */}
+      <footer className="bg-black py-12 border-t border-white/5 text-center md:text-left">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-6">
+          <div>
+            <span className="font-bold text-xl tracking-tight text-white block mb-2">
+              Victor Garcia <span className="text-blue-500">IA</span>
+            </span>
+            <p className="text-gray-500 text-sm">© 2024 IA360 Labs. Todos los derechos reservados.</p>
+          </div>
+          <div className="flex space-x-6">
+            <a href="#" className="text-gray-500 hover:text-white transition-colors"><Youtube className="w-6 h-6" /></a>
+            <a href="#" className="text-gray-500 hover:text-white transition-colors"><BookOpen className="w-6 h-6" /></a>
+            <a href="#" className="text-gray-500 hover:text-white transition-colors"><Network className="w-6 h-6" /></a>
+          </div>
+        </div>
+      </footer>
 
-            <div class="resources">
-                <div class="resource-card">
-                    <div class="resource-icon">📄</div>
-                    <div class="resource-title">Templates Make.com</div>
-                    <p style="font-size: 0.875rem; color: var(--text-secondary);">Descarga blueprints listos</p>
-                </div>
-                <div class="resource-card">
-                    <div class="resource-icon">💡</div>
-                    <div class="resource-title">Prompts de IA</div>
-                    <p style="font-size: 0.875rem; color: var(--text-secondary);">Colección de prompts útiles</p>
-                </div>
-                <div class="resource-card">
-                    <div class="resource-icon">🔗</div>
-                    <div class="resource-title">APIs & Integraciones</div>
-                    <p style="font-size: 0.875rem; color: var(--text-secondary);">Guías de conexión</p>
-                </div>
-            </div>
-        </main>
     </div>
+  );
+};
 
-    <button class="mobile-toggle" id="mobileToggle">☰</button>
-
-    <script>
-        // DATOS DE VIDEOS - TUS VIDEOS REALES DE YOUTUBE
-        const videosData = {
-            categorias: [
-                {
-                    id: "make-automatizaciones",
-                    nombre: "🔧 Make.com - Automatizaciones",
-                    videos: [
-                        {
-                            id: "XcjnhnZoFIk",
-                            titulo: "Tutorial Make.com Paso a Paso | Curso Automatizaciones para Principiantes (2025)",
-                            duracion: "19:34",
-                            nivel: "Básico",
-                            descripcion: "Curso completo de Make.com desde cero para principiantes. Aprende a crear tus primeras automatizaciones paso a paso."
-                        },
-                        {
-                            id: "snOCOF1TVQh6BwNc",
-                            titulo: "Tutorial Make.com: Bundles, Arrays, Routers y Filtros explicados paso a paso",
-                            duracion: "Duración completa",
-                            nivel: "Intermedio",
-                            descripcion: "Domina los conceptos avanzados de Make.com: Bundles, Arrays, Routers y Filtros con ejemplos prácticos."
-                        },
-                        {
-                            id: "tD9nA_y_Hvw",
-                            titulo: "Cómo Crear un AGENTE IA en Make.com | Guía paso a paso | Automatizaciones para Principiantes 2025",
-                            duracion: "1:27:38",
-                            nivel: "Avanzado",
-                            descripcion: "Construye tu propio agente de IA usando Make.com. Proyecto completo desde cero con Inteligencia Artificial."
-                        }
-                    ]
-                },
-                {
-                    id: "proyectos-ia",
-                    nombre: "🤖 Proyectos con IA",
-                    videos: [
-                        {
-                            id: "tD9nA_y_Hvw",
-                            titulo: "Agente IA Completo con Make.com",
-                            duracion: "1:27:38",
-                            nivel: "Avanzado",
-                            descripcion: "Proyecto completo: crea un agente de IA funcional integrando diferentes APIs y servicios."
-                        }
-                    ]
-                },
-                {
-                    id: "tutoriales-completos",
-                    nombre: "📚 Tutoriales Completos",
-                    videos: [
-                        {
-                            id: "XcjnhnZoFIk",
-                            titulo: "Curso Completo Make.com 2025",
-                            duracion: "19:34",
-                            nivel: "Básico",
-                            descripcion: "Tutorial completo de Make.com para comenzar desde cero y dominar las automatizaciones."
-                        },
-                        {
-                            id: "snOCOF1TVQh6BwNc",
-                            titulo: "Conceptos Avanzados Make.com",
-                            duracion: "Duración completa",
-                            nivel: "Intermedio",
-                            descripcion: "Aprende a usar Bundles, Arrays, Routers y Filtros como un profesional."
-                        }
-                    ]
-                }
-            ]
-        };
-
-        // Estado global
-        let currentVideoIndex = 0;
-        let currentCategoryIndex = 0;
-        let completedVideos = JSON.parse(localStorage.getItem('completedVideos')) || [];
-
-        // Inicializar
-        function init() {
-            renderSidebar();
-            loadVideo(0, 0);
-            updateProgress();
-            setupEventListeners();
-        }
-
-        // Renderizar sidebar
-        function renderSidebar() {
-            const sidebar = document.getElementById('sidebar');
-            sidebar.innerHTML = '';
-
-            videosData.categorias.forEach((categoria, catIndex) => {
-                const categoryDiv = document.createElement('div');
-                categoryDiv.className = 'category';
-
-                const header = document.createElement('div');
-                header.className = 'category-header';
-                header.innerHTML = `
-                    <div class="category-title">
-                        <span class="category-icon">${categoria.nombre.split(' ')[0]}</span>
-                        <span>${categoria.nombre.substring(2)}</span>
-                    </div>
-                    <span class="category-badge">${categoria.videos.length}</span>
-                `;
-
-                const videoList = document.createElement('div');
-                videoList.className = 'video-list';
-
-                categoria.videos.forEach((video, vidIndex) => {
-                    const videoItem = document.createElement('div');
-                    videoItem.className = 'video-item';
-                    
-                    if (completedVideos.includes(video.id)) {
-                        videoItem.classList.add('completed');
-                    }
-
-                    videoItem.innerHTML = `
-                        <div class="video-title">${video.titulo}</div>
-                        <div class="video-duration">⏱️ ${video.duracion}</div>
-                    `;
-
-                    videoItem.onclick = () => loadVideo(catIndex, vidIndex);
-                    videoList.appendChild(videoItem);
-                });
-
-                header.onclick = () => {
-                    videoList.classList.toggle('active');
-                };
-
-                categoryDiv.appendChild(header);
-                categoryDiv.appendChild(videoList);
-                sidebar.appendChild(categoryDiv);
-            });
-
-            // Abrir primera categoría
-            document.querySelector('.video-list').classList.add('active');
-        }
-
-        // Cargar video
-        function loadVideo(catIndex, vidIndex) {
-            currentCategoryIndex = catIndex;
-            currentVideoIndex = vidIndex;
-
-            const video = videosData.categorias[catIndex].videos[vidIndex];
-            
-            document.getElementById('videoFrame').src = `https://www.youtube.com/embed/${video.id}`;
-            document.getElementById('currentTitle').textContent = video.titulo;
-            document.getElementById('currentDuration').textContent = `⏱️ ${video.duracion}`;
-            document.getElementById('currentDescription').textContent = video.descripcion;
-
-            const levelBadge = document.getElementById('currentLevel');
-            levelBadge.innerHTML = `<span class="badge badge-${video.nivel.toLowerCase()}">${video.nivel}</span>`;
-
-            // Actualizar activo en sidebar
-            document.querySelectorAll('.video-item').forEach(item => item.classList.remove('active'));
-            const allVideos = document.querySelectorAll('.video-item');
-            let globalIndex = 0;
-            for (let i = 0; i < catIndex; i++) {
-                globalIndex += videosData.categorias[i].videos.length;
-            }
-            globalIndex += vidIndex;
-            if (allVideos[globalIndex]) {
-                allVideos[globalIndex].classList.add('active');
-            }
-        }
-
-        // Marcar como completado
-        function markCompleted() {
-            const video = videosData.categorias[currentCategoryIndex].videos[currentVideoIndex];
-            if (!completedVideos.includes(video.id)) {
-                completedVideos.push(video.id);
-                localStorage.setItem('completedVideos', JSON.stringify(completedVideos));
-                renderSidebar();
-                updateProgress();
-                loadVideo(currentCategoryIndex, currentVideoIndex);
-            }
-        }
-
-        // Actualizar progreso
-        function updateProgress() {
-            let totalVideos = 0;
-            videosData.categorias.forEach(cat => totalVideos += cat.videos.length);
-            
-            const completed = completedVideos.length;
-            const percentage = (completed / totalVideos) * 100;
-
-            document.getElementById('progressText').textContent = `${completed} / ${totalVideos} videos`;
-            document.getElementById('progressFill').style.width = `${percentage}%`;
-        }
-
-        // Navegación
-        function nextVideo() {
-            const currentCat = videosData.categorias[currentCategoryIndex];
-            if (currentVideoIndex < currentCat.videos.length - 1) {
-                loadVideo(currentCategoryIndex, currentVideoIndex + 1);
-            } else if (currentCategoryIndex < videosData.categorias.length - 1) {
-                loadVideo(currentCategoryIndex + 1, 0);
-            }
-        }
-
-        function prevVideo() {
-            if (currentVideoIndex > 0) {
-                loadVideo(currentCategoryIndex, currentVideoIndex - 1);
-            } else if (currentCategoryIndex > 0) {
-                const prevCat = videosData.categorias[currentCategoryIndex - 1];
-                loadVideo(currentCategoryIndex - 1, prevCat.videos.length - 1);
-            }
-        }
-
-        // Búsqueda
-        function searchVideos(query) {
-            const items = document.querySelectorAll('.video-item');
-            items.forEach(item => {
-                const title = item.querySelector('.video-title').textContent.toLowerCase();
-                if (title.includes(query.toLowerCase())) {
-                    item.style.display = 'block';
-                } else {
-                    item.style.display = 'none';
-                }
-            });
-        }
-
-        // Event listeners
-        function setupEventListeners() {
-            document.getElementById('completeBtn').onclick = markCompleted;
-            document.getElementById('nextBtn').onclick = nextVideo;
-            document.getElementById('prevBtn').onclick = prevVideo;
-            document.getElementById('searchInput').oninput = (e) => searchVideos(e.target.value);
-            document.getElementById('mobileToggle').onclick = () => {
-                document.getElementById('sidebar').classList.toggle('active');
-            };
-        }
-
-        // Iniciar aplicación
-        init();
-    </script>
-</body>
-</html>
+export default App;
